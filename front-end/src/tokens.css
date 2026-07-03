@@ -1,0 +1,99 @@
+/* Hallmark · genre: modern-minimal · theme: custom "Cobalt Night" · design-system: design.md · designed-as-app
+ * axes: paper-band dark / display grotesk-sans / accent cool-blue
+ * fonts: Space Grotesk (display) · Inter (body) · JetBrains Mono (numerals)
+ * Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4
+ */
+
+:root {
+  /* ---- Color · surfaces (blue-black, flat) ---- */
+  --color-paper:    oklch(13% 0.015 265);   /* page canvas */
+  --color-paper-2:  oklch(16% 0.018 265);   /* card surface */
+  --color-paper-3:  oklch(19% 0.02 265);    /* raised surface / toast */
+  --color-field:    oklch(10.5% 0.015 265); /* input wells */
+  --color-veil:     oklch(13% 0.015 265 / 0.82); /* sticky-header backdrop */
+
+  /* ---- Color · ink ---- */
+  --color-ink:      oklch(95% 0.008 255);
+  --color-ink-2:    oklch(80% 0.014 255);
+  --color-muted:    oklch(62% 0.02 258);
+
+  /* ---- Color · accent (one hue, used sparingly) ---- */
+  --color-accent:       oklch(62% 0.19 262);  /* electric cobalt */
+  --color-accent-hover: oklch(67% 0.17 260);
+  --color-accent-deep:  oklch(50% 0.19 263);
+  --color-accent-soft:  oklch(62% 0.19 262 / 0.12);
+  --color-accent-ink:   oklch(98% 0.005 255);   /* ink on cobalt fills */
+  --color-accent-line:  oklch(62% 0.19 262 / 0.32);
+  --color-focus:        oklch(72% 0.14 258);
+
+  /* ---- Color · money semantics ---- */
+  --color-pos:      oklch(80% 0.11 220);     /* growth / positive */
+  --color-pos-soft: oklch(80% 0.11 220 / 0.12);
+  --color-pos-line: oklch(80% 0.11 220 / 0.32);
+  --color-neg:      oklch(68% 0.17 22);      /* danger / negative */
+  --color-neg-soft: oklch(68% 0.17 22 / 0.12);
+  --color-neg-line: oklch(68% 0.17 22 / 0.35);
+
+  /* ---- Color · rules & fills ---- */
+  --color-rule:        oklch(95% 0.008 255 / 0.09);
+  --color-rule-strong: oklch(95% 0.008 255 / 0.17);
+  --color-fill:        oklch(95% 0.008 255 / 0.04);
+  --color-fill-2:      oklch(95% 0.008 255 / 0.07);
+
+  /* ---- Type ---- */
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body:    'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --text-xs: 0.75rem;  --text-sm: 0.875rem; --text-md: 1rem;
+  --text-lg: 1.25rem;  --text-xl: 1.6rem;   --text-2xl: 2.1rem;
+  --text-display: clamp(1.9rem, 1.3rem + 2.2vw, 2.8rem);
+
+  /* ---- Space (4-pt) ---- */
+  --space-3xs: 0.25rem; --space-2xs: 0.5rem; --space-xs: 0.75rem;
+  --space-sm: 1rem;     --space-md: 1.5rem;  --space-lg: 2rem;
+  --space-xl: 3rem;     --space-2xl: 4.5rem; --space-3xl: 7rem;
+
+  /* ---- Shape & depth ---- */
+  --radius-card: 12px;
+  --radius-input: 8px;
+  --radius-pill: 999px;
+  --shadow-card: 0 10px 32px -24px rgb(0 0 0 / 0.7);
+  --shadow-pop:  0 18px 44px -20px rgb(0 0 0 / 0.75);
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur-med: 220ms;
+
+  /* ==== Compatibility aliases (legacy names used across the app) ==== */
+  --bg:          var(--color-paper);
+  --bg-2:        var(--color-paper);
+  --bg-elev:     var(--color-paper-3);
+  --ink:         var(--color-ink);
+  --ink-soft:    var(--color-ink-2);
+  --muted:       var(--color-muted);
+  --text:        var(--color-ink);
+  --text-muted:  var(--color-muted);
+  --blue:        var(--color-accent);
+  --blue-hi:     var(--color-focus);
+  --blue-deep:   var(--color-accent-deep);
+  --cyan:        var(--color-pos);
+  --cyan-hi:     var(--color-pos);
+  --red:         var(--color-neg);
+  --primary:     var(--color-accent);
+  --primary-600: var(--color-accent-deep);
+  --accent:      var(--color-accent);
+  --accent-2:    var(--color-pos);
+  --success:     var(--color-pos);
+  --danger:      var(--color-neg);
+  --ring:        var(--color-focus);
+  --line:        var(--color-rule);
+  --line-strong: var(--color-rule-strong);
+  --surface:     var(--color-fill);
+  --surface-2:   var(--color-fill-2);
+  --border:      var(--color-rule);
+  --bg-card:     var(--color-paper-2);
+  --shadow:      var(--shadow-card);
+  --radius:      var(--radius-card);
+}

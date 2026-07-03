@@ -1,0 +1,12 @@
+[
+  {
+    "date": "2026-07-02",
+    "scope": "app",
+    "macrostructure": "Workbench (app) / centered auth card",
+    "theme": "custom",
+    "theme_axes": "dark / grotesk-sans / cool-blue",
+    "vibe": "sleek modern fintech, blue on black",
+    "enrichment": "none",
+    "brief": "Personal Finance App — full-app redesign: Fraunces blueprint editorial → Cobalt Night modern-minimal (Space Grotesk + Inter + JetBrains Mono)"
+  }
+]

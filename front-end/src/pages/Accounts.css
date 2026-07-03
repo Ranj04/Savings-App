@@ -1,234 +1,109 @@
-/* Page container matches Home */
+/* Hallmark · Cobalt Night · Accounts page — layout only; component voice lives in App.css */
+
 .accounts-page {
   width: min(1120px, 100% - 48px);
   margin-inline: auto;
-  padding-block: 24px 64px;
+  padding-block: var(--space-md) var(--space-2xl);
 }
 
-.accounts-page h2 { margin: 0 0 12px; }
+.accounts-page h2 { margin: 0 0 var(--space-xs); }
 
 /* Create-account card, centered and limited width */
 .accounts-create {
   width: min(760px, 100%);
-  margin: 8px auto 32px;   /* increased bottom space */
-  border-radius: 16px;
-  padding: 20px;
+  margin: var(--space-2xs) auto var(--space-lg);
 }
 
-/* Nice, consistent inputs */
 .form-row {
   display: flex;
-  gap: 12px;
+  gap: var(--space-xs);
   flex-wrap: wrap;
-  margin-top: 10px;
+  margin-top: var(--space-2xs);
 }
-
 .accounts-create .input,
-.accounts-create .select {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #eef3fb;
-  padding: 10px 12px;
-  border-radius: 10px;
-  min-width: 220px;
-}
+.accounts-create .select { min-width: 220px; width: auto; flex: 1; }
 
 /* Grid of existing accounts */
 .accounts-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px;
-  margin-top: 24px; /* space above grid */
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
 }
 
-/* Individual account card bits */
 .acct-card .acct-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-
-.acct-balance { margin-top: 8px; font-size: 1.05rem; }
+.acct-balance { margin-top: var(--space-2xs); font-size: 1.05rem; }
+.acct-actions { margin-top: var(--space-xs); display: flex; gap: var(--space-2xs); }
 
 /* Center the empty state card */
 .empty-card {
   width: min(680px, 100%);
-  margin: 28px auto 0;     /* extra top space */
+  margin: var(--space-md) auto 0;
   text-align: center;
 }
 
-/* Safety spacing if multiple top-level cards appear */
-.accounts-page > .card + .card {
-  margin-top: 24px;
-}
+.accounts-page > .card + .card { margin-top: var(--space-md); }
 
-/* Responsive: stack form inputs on small screens */
 @media (max-width: 640px) {
   .accounts-create .input,
-  .accounts-create .select {
-    min-width: 100%;
-  }
+  .accounts-create .select { min-width: 100%; }
 }
 
-/* spacing */
-.accounts-create { width: min(760px, 100%); margin: 8px auto 32px; border-radius:16px; padding:20px; }
-.accounts-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap:16px; margin-top: 8px; }
-.empty-card { width:min(680px,100%); margin:28px auto 0; text-align:center; }
+/* Selects sized for this page (visual voice comes from App.css) */
+.select { min-height: 42px; min-width: 220px; width: auto; }
+.select-wrap { position: relative; display: inline-flex; align-items: center; }
 
-/* stacked bar */
-.bar-wrap { margin-top: 12px; }
-.bar-track {
-  height: 16px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.10);
-  display: flex;
-}
-.bar-seg { height: 100%; }
-.bar-unallocated { background: linear-gradient(90deg, rgba(255,255,255,0.15), rgba(255,255,255,0.08)); }
+/* Stacked bar */
+.bar-wrap { margin-top: var(--space-xs); }
 
-.bar-legend {
-  margin-top: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  font-size: 0.9rem;
-  opacity: 0.9;
-}
-.legend-item { display: inline-flex; align-items: center; gap: 6px; }
-.legend-dot {
-  width: 10px; height: 10px; border-radius: 50%;
-  background: rgba(255,255,255,0.5);
-  border: 1px solid rgba(255,255,255,0.3);
-}
-.legend-dot--unalloc { background: rgba(255,255,255,0.25); }
-
-/* --- Dark themed select --- */
-.select-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-.select {
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.12);
-  color: #eef3fb;
-  padding: 10px 40px 10px 12px;  /* room for chevron */
-  border-radius: 12px;
-  line-height: 1.2;
-  min-height: 44px;
-  min-width: 220px;
-  outline: none;
-  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
-}
-
-.select:hover {
-  background: rgba(255,255,255,0.08);
-}
-
-.select:focus {
-  border-color: rgba(77,141,255,0.45);
-  box-shadow: 0 0 0 3px rgba(77,141,255,0.18);
-}
-
-/* custom chevron */
-.select-wrap::after {
-  content: "";
-  position: absolute;
-  right: 12px;
-  width: 12px;
-  height: 12px;
-  pointer-events: none;
-  background-repeat: no-repeat;
-  background-size: 12px 12px;
-  opacity: .85;
-  /* white chevron svg */
-  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="%234D8DFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-}
-
-/* Try to style the dropdown list (browser support varies) */
-.select option {
-  background-color: #0c1220;   /* dark surface */
-  color: #eef3fb;
-}
-.select option:disabled { color: #97a6b2; }
-
-/* Page actions + buttons shared styling (appended per request) */
-.page-actions {
-  display: flex;
-  gap: 12px;
-  justify-content: flex-end;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.btn { border-radius: 10px; padding: 10px 14px; }
-.btn-ghost {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.10);
-  color: #eef3fb;
-}
-.btn-ghost:hover { background: rgba(255,255,255,0.08); }
-
-/* --- Appended styles (request) --- */
-/* spacing & layout */
-.accounts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 8px; }
-.acct-actions { margin-top: 10px; display: flex; gap: 8px; }
-
-/* stacked bar */
-.bar-wrap { margin-top: 12px; }
-.bar-track {
-  height: 16px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  display: flex;
-}
-.bar-seg { height: 100%; position: relative; }
-.bar-unallocated { background: linear-gradient(90deg, rgba(255,255,255,0.15), rgba(255,255,255,0.08)); }
-
-/* pretty tooltip using CSS only */
+/* CSS-only tooltip on bar segments */
+.bar-seg { position: relative; }
 .bar-seg:hover::after {
   content: attr(data-label);
   position: absolute;
   left: 50%; top: -36px;
   transform: translateX(-50%);
   white-space: nowrap;
-  background: rgba(12, 18, 34, 0.95);
-  color: #eef3fb;
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 8px;
-  padding: 6px 8px;
+  background: var(--color-paper-3);
+  color: var(--color-ink);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 6px;
+  padding: 5px 8px;
   font-size: 12px;
+  font-family: var(--font-mono);
   pointer-events: none;
   z-index: 2;
-  box-shadow: 0 6px 14px rgba(0,0,0,.25);
+  box-shadow: var(--shadow-pop);
 }
 .bar-seg:hover::before {
   content: "";
   position: absolute;
   left: 50%; top: -8px;
   transform: translateX(-50%);
-  width: 10px; height: 10px;
-  background: rgba(12, 18, 34, 0.95);
-  border-left: 1px solid rgba(255,255,255,0.12);
-  border-top: 1px solid rgba(255,255,255,0.12);
+  width: 9px; height: 9px;
+  background: var(--color-paper-3);
+  border-left: 1px solid var(--color-rule-strong);
+  border-top: 1px solid var(--color-rule-strong);
   rotate: 45deg;
 }
 
-/* legend */
-.bar-legend { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 0.9rem; opacity: 0.9; }
-.legend-item { display: inline-flex; align-items: center; gap: 6px; }
-.legend-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.30); }
-.legend-dot--unalloc { background: rgba(255,255,255,0.28); }
+/* Legend dots (colors are set inline from the data palette) */
+.legend-dot { border: 1px solid var(--color-rule-strong); border-radius: 50%; }
 
-/* inline fund goal widget */
-.acct-fund-goal { margin-top: 10px; }
-.fund-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-.fund-row select, .fund-row input { min-width:160px; }
+/* Page actions */
+.page-actions {
+  display: flex;
+  gap: var(--space-xs);
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: var(--space-xs);
+}
+
+/* Inline fund-goal widget */
+.acct-fund-goal { margin-top: var(--space-xs); }
+.fund-row { display: flex; gap: var(--space-xs); align-items: center; flex-wrap: wrap; }
+.fund-row select, .fund-row input { min-width: 160px; width: auto; flex: 1; }
