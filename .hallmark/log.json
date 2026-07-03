@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-07-03",
+    "scope": "app",
+    "macrostructure": "Workbench (app) / centered auth card",
+    "theme": "studied-DNA (source: https://www.chase.com)",
+    "theme_axes": "dark / humanist-sans / cool-blue",
+    "vibe": "Chase-inspired banking blue on black",
+    "enrichment": "none",
+    "brief": "Personal Finance App \u2014 retheme to Chase-studied DNA: Open Sans, pill CTAs, navy/black surfaces, #0060f0 accent"
+  },
+  {
     "date": "2026-07-02",
     "scope": "app",
     "macrostructure": "Workbench (app) / centered auth card",
@@ -7,6 +17,6 @@
     "theme_axes": "dark / grotesk-sans / cool-blue",
     "vibe": "sleek modern fintech, blue on black",
     "enrichment": "none",
-    "brief": "Personal Finance App — full-app redesign: Fraunces blueprint editorial → Cobalt Night modern-minimal (Space Grotesk + Inter + JetBrains Mono)"
+    "brief": "Personal Finance App \u2014 full-app redesign: Fraunces blueprint editorial \u2192 Cobalt Night modern-minimal (Space Grotesk + Inter + JetBrains Mono)"
   }
 ]

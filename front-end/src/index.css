@@ -1,8 +1,9 @@
-/* Hallmark · genre: modern-minimal · macrostructure: Workbench (app) · theme: custom "Cobalt Night" · enrichment: none · design-system: design.md · designed-as-app
+/* Hallmark · genre: modern-minimal · macrostructure: Workbench (app) · theme: studied-DNA (source: https://www.chase.com) · enrichment: none · design-system: design.md · designed-as-app
  * Base layer — fonts, canvas, typography, motion. Tokens live in tokens.css.
+ * studied: yes · DNA-source: url (public reference for user's own app) · observed-fonts: Open Sans
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap');
 @import './tokens.css';
 
 * { box-sizing: border-box; }
@@ -18,10 +19,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--color-paper);
-  /* One quiet cobalt cast at the top of the canvas — nothing else. */
-  background-image:
-    radial-gradient(900px 420px at 50% -180px, oklch(62% 0.19 262 / 0.09), transparent 70%);
-  background-repeat: no-repeat;
 }
 
 #root { position: relative; z-index: 1; }
@@ -31,13 +28,12 @@ code, .mono, .amt-pos, .amt-neg {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- Typography ---- */
+/* ---- Typography — Open Sans: light display, semibold titles ---- */
 h1, h2, h3 {
   font-family: var(--font-display);
-  font-weight: 600;
   font-style: normal;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
   margin: 0 0 0.5rem;
   color: var(--color-ink);
   overflow-wrap: anywhere;
@@ -45,11 +41,10 @@ h1, h2, h3 {
 }
 h1 {
   font-size: var(--text-display);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 300;
 }
-h2 { font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.55rem); }
-h3 { font-size: 1.05rem; }
+h2 { font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.55rem); font-weight: 600; }
+h3 { font-size: 1.05rem; font-weight: 600; }
 
 a {
   color: var(--color-focus);

@@ -1,8 +1,17 @@
 # Design — Personal Finance App
 
-A locked design system for this app ("Cobalt Night"). Every page redesign reads
+A locked design system for this app ("Sapphire Ledger" — studied-DNA from
+https://www.chase.com, applied as a dark register). Every page redesign reads
 this file before emitting code. Do not regenerate per page — extend or amend
 this file when the system needs to grow.
+
+## Provenance
+Extracted 2026-07-03 from https://www.chase.com as a public reference for the
+user's own app. DNA only: palette bands, type face (Open Sans — freely
+licensed, served by chase.com itself), pill CTA language, flat surfaces.
+No proprietary assets (logo, marks, imagery) copied. Tokens are exact
+(extracted from source HTML/CSS); rhythm was not extracted (URL-mode blind
+spot).
 
 ## Genre
 modern-minimal (dark register)
@@ -15,26 +24,32 @@ This is an app, not a marketing site. All routes are app pages.
 - Auth page (Login): single centered card, max 400px.
 
 ## Theme
-- `--color-paper`   oklch(13% 0.015 265)  — page canvas (blue-black)
-- `--color-paper-2` oklch(16% 0.018 265)  — card surface
-- `--color-paper-3` oklch(19% 0.02 265)   — raised surface / toast
-- `--color-field`   oklch(10.5% 0.015 265) — input wells
-- `--color-ink`     oklch(95% 0.008 255)
-- `--color-ink-2`   oklch(80% 0.014 255)
-- `--color-muted`   oklch(62% 0.02 258)
-- `--color-rule`    oklch(95% 0.008 255 / 0.09)
-- `--color-accent`  oklch(62% 0.19 262)   — electric cobalt, the only accent
-- `--color-focus`   oklch(72% 0.14 258)
-- `--color-pos`     oklch(80% 0.11 220)   — positive money (cyan)
-- `--color-neg`     oklch(68% 0.17 22)    — negative money / danger
+- `--color-paper`   oklch(17% 0.012 245)  — page canvas (rich black, #101820 band)
+- `--color-paper-2` oklch(23% 0.05 260)   — card surface (deep navy)
+- `--color-paper-3` oklch(27% 0.055 260)  — raised surface / toast
+- `--color-field`   oklch(19% 0.035 258)  — input wells
+- `--color-header`  oklch(21% 0.055 262)  — nav bar (deep navy, #041e42 band)
+- `--color-ink`     oklch(97% 0.003 250)
+- `--color-ink-2`   oklch(84% 0.01 250)
+- `--color-muted`   oklch(66% 0.02 252)
+- `--color-rule`    oklch(97% 0.003 250 / 0.10)
+- `--color-accent`  oklch(55% 0.21 260)   — interactive blue (#0060f0 band)
+- `--color-accent-deep` oklch(43% 0.13 253) — brand blue (#005eb8 band)
+- `--color-focus`   oklch(78% 0.10 252)   — light blue for links/focus on dark
+- `--color-pos`     oklch(72% 0.15 155)   — financial green (#128842 band, lifted)
+- `--color-neg`     oklch(66% 0.19 25)    — negative money / danger
+- Chart ramp (allocation bars, in `Accounts.js`): #0060F0 #005EB8 #4F90E8
+  #8EC1F0 #0A4386 #B4D2F2 #002F6C — blues only.
 
 ## Typography
-- Display: Space Grotesk, weight 600–700, style normal, tracking −0.02em to −0.03em
-- Body:    Inter, weight 400–600
-- Mono:    JetBrains Mono, weight 400–500 — ALL money amounts, table headers,
-  micro-labels (uppercase, letter-spacing ≤ 0.12em), tabular-nums always
-- Type scale anchor: --text-display = clamp(1.9rem, 1.3rem + 2.2vw, 2.8rem)
-- Italic headers: never. Serif: never.
+- One family everywhere: Open Sans (300 / 400 / 600 / 700)
+- Display (h1): weight 300 (light), tracking −0.01em
+- Titles (h2/h3, card titles): weight 600
+- Body: weight 400; money amounts weight 600–700 with tabular-nums always
+- Micro-labels / table headers: weight 600 uppercase, letter-spacing ≤ 0.08em
+- Type scale anchor: --text-display = clamp(1.9rem, 1.3rem + 2.2vw, 2.9rem)
+- Italic headers: never. Serif: never. Mono: none (legacy --font-mono aliases
+  to Open Sans).
 
 ## Spacing
 4-point named scale in `front-end/src/tokens.css`. Pages must use named tokens
@@ -42,11 +57,11 @@ This is an app, not a marketing site. All routes are app pages.
 
 ## Surfaces & depth
 - Flat, solid card surfaces. No glassmorphism, no gradients on surfaces, no
-  grain/noise textures, no glow shadows.
-- Borders: crisp 1px `var(--color-rule)` / `--color-rule-strong`. One hairline
-  under the sticky header.
-- Radii: cards 12px, inputs/buttons 8px, pills 999px.
-- The only canvas decoration: a single quiet cobalt radial cast at the very top.
+  grain/noise textures, no glow shadows, no canvas decoration (fully flat).
+- Borders: crisp 1px `var(--color-rule)` / `--color-rule-strong`.
+- Header: solid `--color-header` navy bar (no blur/translucency), hairline
+  bottom rule.
+- Radii: cards/notices 8px, inputs 4px, buttons ALWAYS pill (999px).
 
 ## Motion
 - Easing: cubic-bezier(0.16, 1, 0.3, 1) named `--ease-out`. Durations 140/220ms.
@@ -63,12 +78,13 @@ This is an app, not a marketing site. All routes are app pages.
 - Hover states shift background/border one step, nothing moves.
 
 ## CTA voice
-- Primary: solid cobalt fill, white ink, 8px radius, weight 600, no gradient,
-  no glow, no text-shadow.
-- Secondary/ghost: transparent, 1px `--color-rule-strong` border, hover gains
-  `--color-accent-line` border.
-- Destructive: transparent with red border + red ink (outline style), hover
-  fills `--color-neg-soft`.
+- Primary: solid `--color-accent` blue PILL, white ink, weight 600, sentence
+  case, roomy padding (11px 22px). No gradient, no glow, no text-shadow.
+- Secondary/ghost: transparent pill with 2px `--color-rule-strong` border,
+  hover border shifts to `--color-focus`.
+- Destructive: transparent pill with red border + red ink, hover fills
+  `--color-neg-soft`.
+- Nav links: weight 600, drawn 2px underline on hover (`--color-focus`).
 
 ## Per-page allowances
 - App pages MUST NOT use enrichment — function carries the page.

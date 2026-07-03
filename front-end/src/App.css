@@ -1,5 +1,5 @@
-/* Hallmark · genre: modern-minimal · theme: custom "Cobalt Night" · component layer · design-system: design.md · designed-as-app
- * Flat surfaces, crisp 1px rules, one cobalt accent, mono numerals.
+/* Hallmark · genre: modern-minimal · theme: studied-DNA (source: https://www.chase.com) · component layer · design-system: design.md · designed-as-app
+ * Pill CTAs, solid deep-navy header, flat navy cards on black, Open Sans voice.
  */
 
 /* ---- Page scaffolding ---- */
@@ -24,7 +24,7 @@
 .grid-qa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
 @media (min-width: 980px) { .grid-2 { grid-template-columns: 1fr 1fr; align-items: start; } }
 
-/* ---- Cards: flat, solid, one crisp rule ---- */
+/* ---- Cards: flat deep-navy panels on the black canvas ---- */
 .card {
   position: relative;
   background: var(--color-paper-2);
@@ -42,7 +42,7 @@
 
 .hero { border-color: var(--color-rule-strong); }
 
-/* ---- Header: full-width sticky bar, hairline rule ---- */
+/* ---- Header: solid deep-navy bar, white ink ---- */
 .app-header {
   position: sticky;
   top: 0;
@@ -52,30 +52,29 @@
   width: 100%;
   margin: 0;
   padding: 12px max(24px, calc((100vw - 1120px) / 2));
-  background: var(--color-veil);
+  background: var(--color-header);
   border: 0;
   border-bottom: 1px solid var(--color-rule);
   border-radius: 0;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
 }
 .app-brand { line-height: 1.2; min-width: 0; }
 .brand-title {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1rem;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   color: var(--color-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .brand-tag {
-  font-family: var(--font-mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.12em;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-muted);
+  color: var(--color-focus);
   margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
@@ -89,35 +88,42 @@
   .nav-actions { width: 100%; margin-left: -12px; }
 }
 .btn-link {
+  position: relative;
   background: none; border: none;
-  font: 500 0.85rem/1 var(--font-body);
+  font: 600 0.85rem/1 var(--font-body);
   color: var(--color-ink-2);
-  padding: 8px 12px; cursor: pointer; border-radius: var(--radius-input);
+  padding: 10px 12px; cursor: pointer; border-radius: var(--radius-input);
   white-space: nowrap;
   transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
 }
-.btn-link:hover { color: var(--color-ink); background: var(--color-fill-2); }
+.btn-link::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 2px;
+  background: var(--color-focus); transform: scaleX(0); transform-origin: left;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.btn-link:hover { color: var(--color-ink); }
+.btn-link:hover::after { transform: scaleX(1); }
 .btn-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
 .btn-link.danger { color: var(--color-neg); }
-.btn-link.danger:hover { background: var(--color-neg-soft); }
+.btn-link.danger::after { background: var(--color-neg); }
 
 .navlink {
   color: var(--color-ink-2); text-decoration: none; padding: 6px 10px;
-  border-radius: var(--radius-input); white-space: nowrap;
+  border-radius: var(--radius-input); white-space: nowrap; font-weight: 600;
   transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .navlink:hover { color: var(--color-ink); background: var(--color-fill-2); }
-.navlink.active { color: var(--color-accent); background: var(--color-accent-soft); }
+.navlink.active { color: var(--color-focus); background: var(--color-accent-soft); }
 
-/* ---- Buttons: solid, flat, no glow ---- */
+/* ---- Buttons: Chase pill language ---- */
 .btn, .button, .btn-primary, .btn-ghost, .btn-danger {
   display: inline-flex; align-items: center; justify-content: center;
   gap: var(--space-2xs);
-  font: 500 0.88rem/1 var(--font-body);
-  padding: 10px 16px;
-  border-radius: var(--radius-input);
-  border: 1px solid var(--color-rule-strong);
-  background: var(--color-fill-2);
+  font: 600 0.9rem/1 var(--font-body);
+  padding: 11px 22px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-rule-strong);
+  background: transparent;
   color: var(--color-ink);
   cursor: pointer;
   white-space: nowrap;
@@ -125,7 +131,7 @@
               border-color var(--dur-fast) var(--ease-out),
               color var(--dur-fast) var(--ease-out);
 }
-.btn:hover { background: var(--color-rule); border-color: var(--color-rule-strong); }
+.btn:hover { background: var(--color-fill-2); border-color: var(--color-focus); }
 .btn:active, .button:active, .btn-primary:active, .btn-ghost:active, .btn-danger:active { transform: translateY(1px); }
 .btn:focus-visible, .button:focus-visible, .btn-primary:focus-visible, .btn-ghost:focus-visible,
 .btn-danger:focus-visible, select:focus-visible, .input:focus-visible {
@@ -135,33 +141,37 @@
   opacity: 0.45; cursor: not-allowed; transform: none;
 }
 
-/* Primary — solid cobalt */
+/* Primary — solid Chase blue pill */
 .btn--primary, .btn-primary, .button {
   background: var(--color-accent);
-  border-color: transparent;
+  border-color: var(--color-accent);
   color: var(--color-accent-ink);
-  font-weight: 600;
 }
-.btn--primary:hover, .btn-primary:hover, .button:hover { background: var(--color-accent-hover); }
+.btn--primary:hover, .btn-primary:hover, .button:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
 
+/* Secondary — outlined pill */
 .btn--ghost, .btn-ghost, .button.ghost {
   background: transparent;
   color: var(--color-ink);
   border-color: var(--color-rule-strong);
-  font-weight: 500;
 }
 .btn--ghost:hover, .btn-ghost:hover, .button.ghost:hover {
   background: var(--color-fill-2);
-  border-color: var(--color-accent-line);
+  border-color: var(--color-focus);
 }
+
+/* Destructive — outlined red pill */
 .btn--danger, .btn-danger {
   background: transparent;
   border-color: var(--color-neg-line);
   color: var(--color-neg);
 }
-.btn--danger:hover, .btn-danger:hover { background: var(--color-neg-soft); }
+.btn--danger:hover, .btn-danger:hover { background: var(--color-neg-soft); border-color: var(--color-neg); }
 
-/* ---- Form controls ---- */
+/* ---- Form controls: tight 4px radius, navy wells ---- */
 .input, .select, .field input, .field select,
 .accounts-create .input, .accounts-create .select,
 select, textarea,
@@ -180,7 +190,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
 .input::placeholder, input::placeholder { color: var(--color-muted); }
 .input:focus, .select:focus, .field input:focus, .field select:focus,
 select:focus, input:focus {
-  border-color: var(--color-accent);
+  border-color: var(--color-focus);
   box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 .select:disabled, .input:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -191,7 +201,7 @@ select option:disabled { color: var(--color-muted); }
 /* Shared chevron for all styled selects (native-appearance selects keep theirs) */
 select:not(.select--native), .select:not(.select--native), .field select:not(.select--native) {
   padding-right: 36px;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238b94ab' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238ec1f0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
   background-repeat: no-repeat;
   background-position: right 12px center;
   background-size: 14px;
@@ -200,7 +210,7 @@ select:not(.select--native), .select:not(.select--native), .field select:not(.se
 .input-group { position: relative; }
 .input-group .prefix {
   position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-  color: var(--color-muted); font-family: var(--font-mono); pointer-events: none;
+  color: var(--color-muted); font-family: var(--font-body); pointer-events: none;
 }
 .input-group .input { padding-left: 26px; }
 .toolbar { display: flex; gap: var(--space-xs); flex-wrap: wrap; }
@@ -208,28 +218,30 @@ select:not(.select--native), .select:not(.select--native), .field select:not(.se
 /* ---- Labels & form structure ---- */
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--space-sm); }
 .label, .field > span {
-  font-family: var(--font-mono);
-  font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.68rem; letter-spacing: 0.07em; text-transform: uppercase;
   color: var(--color-muted);
 }
 .section-title {
-  font-family: var(--font-mono);
-  margin: var(--space-sm) 0 var(--space-2xs); font-size: 0.66rem; color: var(--color-muted);
-  letter-spacing: 0.12em; text-transform: uppercase;
+  font-family: var(--font-body);
+  font-weight: 600;
+  margin: var(--space-sm) 0 var(--space-2xs); font-size: 0.7rem; color: var(--color-muted);
+  letter-spacing: 0.08em; text-transform: uppercase;
 }
 .divider { height: 1px; background: var(--color-rule); margin: var(--space-sm) 0; }
 .sub, p.sub { margin: 0 0 var(--space-sm); color: var(--color-muted); }
 .helper { margin-top: var(--space-xs); font-size: var(--text-xs); color: var(--color-muted); }
 .muted { color: var(--color-muted); }
 .small, .muted.small { font-size: var(--text-xs); }
-.mono { font-family: var(--font-mono); }
+.mono { font-family: var(--font-body); font-variant-numeric: tabular-nums; }
 
 /* ---- Auth / Login ---- */
 .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--space-xl) 18px; }
 .card.card--auth {
   width: 100%; max-width: 400px; margin: 0 auto; padding: var(--space-lg);
 }
-.card--auth h1 { text-align: center; font-size: 1.5rem; letter-spacing: -0.02em; }
+.card--auth h1 { text-align: center; font-size: 1.5rem; font-weight: 300; }
 .card--auth .sub { text-align: center; font-size: var(--text-sm); }
 .card--auth .helper { text-align: center; }
 .actions { display: flex; gap: var(--space-xs); margin-top: var(--space-sm); }
@@ -239,15 +251,16 @@ select:not(.select--native), .select:not(.select--native), .field select:not(.se
 /* ---- Pills / tags / chips ---- */
 .pill, .tag {
   display: inline-flex; align-items: center;
-  font-family: var(--font-mono);
-  font-size: 0.66rem; letter-spacing: 0.04em;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.68rem; letter-spacing: 0.02em;
   color: var(--color-focus);
   background: var(--color-accent-soft);
   border: 1px solid var(--color-accent-line);
   padding: 3px 10px; border-radius: var(--radius-pill);
 }
 .chip {
-  display: inline-block; font-family: var(--font-mono); font-size: 12px;
+  display: inline-block; font-family: var(--font-body); font-weight: 600; font-size: 12px;
   padding: 4px 10px; border-radius: var(--radius-pill);
   background: var(--color-fill-2); border: 1px solid var(--color-rule-strong); color: var(--color-ink-2);
 }
@@ -256,7 +269,7 @@ select:not(.select--native), .select:not(.select--native), .field select:not(.se
 
 .balance-badge {
   display: inline-block; padding: 5px 12px; border-radius: var(--radius-pill); margin-left: auto;
-  font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums;
+  font-family: var(--font-body); font-weight: 600; font-variant-numeric: tabular-nums;
   background: var(--color-pos-soft); color: var(--color-pos);
   border: 1px solid var(--color-pos-line);
 }
@@ -265,8 +278,8 @@ select:not(.select--native), .select:not(.select--native), .field select:not(.se
 .table, .txn-table { width: 100%; border-collapse: collapse; }
 .card table, .card table th, .card table td { border: 0 !important; }
 .table th, .txn-table th, .card .table th {
-  font-family: var(--font-mono);
-  font-weight: 400; font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase;
+  font-family: var(--font-body);
+  font-weight: 600; font-size: 0.68rem; letter-spacing: 0.07em; text-transform: uppercase;
   color: var(--color-muted); text-align: left;
   padding: 10px 12px; border-bottom: 1px solid var(--color-rule-strong);
   background: transparent;
@@ -277,13 +290,12 @@ select:not(.select--native), .select:not(.select--native), .field select:not(.se
 }
 .table tbody tr, .txn-table tbody tr { transition: background var(--dur-fast) var(--ease-out); }
 .table tbody tr:hover, .txn-table tbody tr:hover { background: var(--color-fill); }
-.txn-table td:first-child, .card .table td:first-child { font-family: var(--font-mono); }
 .table-container {
   margin-top: var(--space-xs); border: 1px solid var(--color-rule);
-  border-radius: var(--radius-input); overflow: hidden; overflow-x: auto;
+  border-radius: var(--radius-card); overflow: hidden; overflow-x: auto;
 }
-.amt-pos { color: var(--color-pos); }
-.amt-neg { color: var(--color-neg); }
+.amt-pos { color: var(--color-pos); font-weight: 600; }
+.amt-neg { color: var(--color-neg); font-weight: 600; }
 
 /* ---- Stacked allocation bar ---- */
 .stackbar, .bar-track {
@@ -299,7 +311,7 @@ select:not(.select--native), .select:not(.select--native), .field select:not(.se
 }
 .legend, .bar-legend { margin-top: var(--space-2xs); display: flex; gap: 10px 16px; flex-wrap: wrap; }
 .legend__item, .legend-item {
-  font-family: var(--font-mono); font-size: 0.7rem; color: var(--color-ink-2);
+  font-family: var(--font-body); font-size: 0.75rem; color: var(--color-ink-2);
   display: inline-flex; align-items: center; gap: 6px;
 }
 .legend__dot, .legend-dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
@@ -322,14 +334,14 @@ select:not(.select--native), .select:not(.select--native), .field select:not(.se
 
 /* ---- Notices & toasts ---- */
 .inline-notice {
-  margin-top: var(--space-sm); padding: 10px 14px; border-radius: var(--radius-input);
+  margin-top: var(--space-sm); padding: 10px 14px; border-radius: var(--radius-card);
   border: 1px solid var(--color-rule-strong); font-size: var(--text-sm); line-height: 1.4;
 }
 .inline-notice--ok { background: var(--color-pos-soft); color: var(--color-pos); border-color: var(--color-pos-line); }
 .inline-notice--info { background: var(--color-fill-2); color: var(--color-ink); }
 .inline-notice--error { background: var(--color-neg-soft); color: var(--color-neg); border-color: var(--color-neg-line); }
 
-.alert { margin-top: var(--space-xs); padding: 10px 14px; border-radius: var(--radius-input); font-size: var(--text-sm); border: 1px solid transparent; }
+.alert { margin-top: var(--space-xs); padding: 10px 14px; border-radius: var(--radius-card); font-size: var(--text-sm); border: 1px solid transparent; }
 .alert.success { background: var(--color-pos-soft); color: var(--color-pos); border-color: var(--color-pos-line); }
 .alert.error { background: var(--color-neg-soft); color: var(--color-neg); border-color: var(--color-neg-line); }
 
@@ -346,14 +358,15 @@ select:not(.select--native), .select:not(.select--native), .field select:not(.se
 /* ---- Goal cards ---- */
 .goal-card {
   background: var(--color-fill); border: 1px solid var(--color-rule);
-  border-radius: var(--radius-input); padding: var(--space-sm);
+  border-radius: var(--radius-card); padding: var(--space-sm);
   transition: border-color var(--dur-fast) var(--ease-out);
 }
 .goal-card:hover { border-color: var(--color-accent-line); }
 .goal-card__title { font-family: var(--font-display); font-weight: 600; }
-.goal-card__stats, .stat__value { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.goal-card__stats, .stat__value { font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+.stat__value { font-weight: 700; }
 .stat__label {
-  font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.1em;
+  font-family: var(--font-body); font-weight: 600; font-size: 0.68rem; letter-spacing: 0.07em;
   text-transform: uppercase; color: var(--color-muted);
 }
 

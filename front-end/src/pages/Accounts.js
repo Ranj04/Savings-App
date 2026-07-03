@@ -10,7 +10,7 @@ function StackedGoalBar({ balance, goals, account }) {
   if (account?.allocations && Array.isArray(account.allocations)) {
     const allocated = Number(account.sumAllocated || 0);
     const unallocated = Number(account.unallocated || Math.max(0, total - allocated));
-    const palette = ['#4D8DFF', '#48C6FF', '#86B4FF', '#8FDDFF', '#5AA0FF', '#B0C4FF', '#3A6FE0'];
+    const palette = ['#0060F0', '#005EB8', '#4F90E8', '#8EC1F0', '#0A4386', '#B4D2F2', '#002F6C'];
 
     return (
       <div>
@@ -77,7 +77,7 @@ function StackedGoalBar({ balance, goals, account }) {
   const allocatedAmounts = goals.map(extractAllocated);
   const allocated = allocatedAmounts.reduce((a, b) => a + b, 0);
   const unallocated = Math.max(0, total - allocated);
-  const palette = ['#4D8DFF', '#48C6FF', '#86B4FF', '#8FDDFF', '#5AA0FF', '#B0C4FF', '#3A6FE0'];
+  const palette = ['#0060F0', '#005EB8', '#4F90E8', '#8EC1F0', '#0A4386', '#B4D2F2', '#002F6C'];
 
   return (
     <div>
