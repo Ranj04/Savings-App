@@ -59,10 +59,10 @@ jobs:
       - name: Backend tests (TestNG)
         run: mvn -q -f back-end/pom.xml -Dcheckstyle.skip=true test
 
-      - name: Set up Node 20
+      - name: Set up Node 22
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
           cache-dependency-path: front-end/package-lock.json
 

@@ -110,7 +110,7 @@ npm run setup           # first time only: installs runner + frontend deps
 npm run dev             # backend on :1299, React dev server on :4000
 ```
 
-- Requires **Node 18+** and a **Java 21 JDK** (`brew install openjdk@21`). The
+- Requires **Node 20+** and a **Java 21 JDK** (`brew install openjdk@21`). The
   backend launcher (`scripts/run-backend.sh`) auto-discovers the JDK, so you do
   **not** need to set `JAVA_HOME` or edit your shell profile.
 - Requires a reachable **MongoDB** — either a local `mongod`, MongoDB Atlas (set

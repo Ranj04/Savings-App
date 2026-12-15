@@ -26,7 +26,7 @@ wipe the DB).
 npm run setup     # installs the runner + frontend deps
 npm run dev       # backend on :1299, React dev server on :4000
 ```
-Requires Node 18+, a Java 21 JDK (`brew install openjdk@21` — the launcher finds
+Requires Node 20+, a Java 21 JDK (`brew install openjdk@21` — the launcher finds
 it automatically, no `JAVA_HOME` needed), and a reachable MongoDB (local,
 Atlas via `MONGO_URL`, or `docker compose up mongo` for just the database).
 
