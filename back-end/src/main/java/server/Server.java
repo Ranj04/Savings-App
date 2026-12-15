@@ -81,6 +81,11 @@ public class Server {
 
             Map<String, List<String>> headers = exchange.getRequestHeaders();
 
+            // CORS headers go on first so a cross-origin SPA can read the 413 below.
+            exchange.getResponseHeaders().add("Access-Control-Allow-Origin", origin);
+            exchange.getResponseHeaders().add("Access-Control-Allow-Credentials", "true");
+            exchange.getResponseHeaders().add("Vary", "Origin");
+
             long contentLength = -1;
             try {
                 String value = exchange.getRequestHeaders().getFirst("Content-Length");
@@ -106,10 +111,6 @@ public class Server {
             }
             headers.forEach((key, values) -> req.setHeaderValue(key, String.join(",", values)));
             req.setBody(body);
-
-            exchange.getResponseHeaders().add("Access-Control-Allow-Origin", origin);
-            exchange.getResponseHeaders().add("Access-Control-Allow-Credentials", "true");
-            exchange.getResponseHeaders().add("Vary", "Origin");
 
             HttpResponseBuilder respBuilder;
             try {
