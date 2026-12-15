@@ -13,13 +13,21 @@ import response.RestApiAppResponse;
 import service.RoutineScheduler;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.ByteArrayOutputStream;
 import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 public class Server {
+
+    static final int MAX_BODY_BYTES = 1024 * 1024;
 
     // Paths that do NOT require an authenticated session.
     private static final Set<String> PUBLIC_PATHS = Set.of(
@@ -36,7 +44,8 @@ public class Server {
         System.out.println("HTTP server started on port " + port);
 
         server.createContext("/", new GenericHandler());
-        server.setExecutor(null); // default executor
+        server.setExecutor(new ThreadPoolExecutor(16, 16, 0L, TimeUnit.MILLISECONDS,
+                new ArrayBlockingQueue<>(100), new ThreadPoolExecutor.CallerRunsPolicy()));
         server.start();
 
         // Apply recurring monthly "set aside" routines in the background.
@@ -49,6 +58,7 @@ public class Server {
         public void handle(HttpExchange exchange) throws IOException {
             // Allow the deployed frontend origin to be configured; default to CRA dev.
             String origin = System.getenv().getOrDefault("APP_ORIGIN", "http://localhost:3000");
+            addSecurityHeaders(exchange);
 
             if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
                 exchange.getResponseHeaders().add("Access-Control-Allow-Origin", origin);
@@ -71,29 +81,29 @@ public class Server {
 
             Map<String, List<String>> headers = exchange.getRequestHeaders();
 
-            int contentLength = 0;
-            if (headers.containsKey("Content-Length")) {
-                try {
-                    contentLength = Integer.parseInt(headers.get("Content-Length").get(0));
-                } catch (Exception ignore) { }
-            }
+            long contentLength = -1;
+            try {
+                String value = exchange.getRequestHeaders().getFirst("Content-Length");
+                if (value != null) contentLength = Long.parseLong(value);
+            } catch (NumberFormatException ignore) { }
             String body;
-            if (contentLength > 0) {
-                byte[] buf = new byte[contentLength];
-                int read = 0;
-                while (read < contentLength) {
-                    int r = exchange.getRequestBody().read(buf, read, contentLength - read);
-                    if (r == -1) break;
-                    read += r;
-                }
-                body = new String(buf, 0, read);
-            } else {
-                body = new String(exchange.getRequestBody().readAllBytes());
+            try {
+                body = readRequestBody(exchange.getRequestBody(), contentLength);
+            } catch (RequestBodyTooLargeException e) {
+                sendJsonError(exchange, 413, "Request body too large");
+                return;
             }
 
             ParsedRequest req = new ParsedRequest();
             req.setPath(path);
             req.setMethod(method);
+            if (exchange.getRemoteAddress() != null) {
+                if (exchange.getRemoteAddress().getAddress() != null) {
+                    req.setRemoteAddress(exchange.getRemoteAddress().getAddress().getHostAddress());
+                } else {
+                    req.setRemoteAddress(exchange.getRemoteAddress().getHostString());
+                }
+            }
             headers.forEach((key, values) -> req.setHeaderValue(key, String.join(",", values)));
             req.setBody(body);
 
@@ -108,19 +118,22 @@ public class Server {
                 // Never drop the connection on an unexpected error — return a 500 JSON.
                 t.printStackTrace();
                 respBuilder = new HttpResponseBuilder().setStatus(StatusCodes.SERVER_ERROR)
-                        .setBody(new RestApiAppResponse<>(false, null, "Server error: " + t.getMessage()));
+                        .setBody(new RestApiAppResponse<>(false, null, "Server error"));
             }
 
+            int statusCode = 200;
+            try {
+                statusCode = Integer.parseInt(respBuilder.getStatus().split(" ")[0]);
+            } catch (Exception ignore) { }
+            if (statusCode == 500) {
+                respBuilder.setBody(new RestApiAppResponse<>(false, null, "Server error"));
+            }
             exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
             String json = GsonTool.GSON.toJson(respBuilder.getBody());
             byte[] respBytes = json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Length", String.valueOf(respBytes.length));
             exchange.getResponseHeaders().set("Connection", "close");
             respBuilder.getHeaders().forEach((k, v) -> exchange.getResponseHeaders().add(k, v));
-            int statusCode = 200;
-            try {
-                statusCode = Integer.parseInt(respBuilder.getStatus().split(" ")[0]);
-            } catch (Exception ignore) { }
             exchange.sendResponseHeaders(statusCode, respBytes.length);
             OutputStream os = exchange.getResponseBody();
             os.write(respBytes);
@@ -187,7 +200,15 @@ public class Server {
                 file = base.resolve("index.html");
             }
             byte[] bytes = java.nio.file.Files.readAllBytes(file);
-            exchange.getResponseHeaders().set("Content-Type", contentType(file.toString()));
+            String type = contentType(file.toString());
+            exchange.getResponseHeaders().set("Content-Type", type);
+            if (type.startsWith("text/html")) {
+                exchange.getResponseHeaders().set("Content-Security-Policy",
+                        "default-src 'self'; script-src 'self' https://cdn.plaid.com; "
+                                + "frame-src https://cdn.plaid.com; connect-src 'self' https://*.plaid.com; "
+                                + "img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+                                + "font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none'");
+            }
             exchange.sendResponseHeaders(200, bytes.length);
             try (OutputStream os = exchange.getResponseBody()) { os.write(bytes); }
         }
@@ -207,5 +228,39 @@ public class Server {
             if (n.endsWith(".txt")) return "text/plain; charset=utf-8";
             return "application/octet-stream";
         }
+
+        private static void addSecurityHeaders(HttpExchange exchange) {
+            exchange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+            exchange.getResponseHeaders().set("Referrer-Policy", "strict-origin-when-cross-origin");
+            exchange.getResponseHeaders().set("X-Frame-Options", "DENY");
+        }
+
+        private static void sendJsonError(HttpExchange exchange, int status, String message) throws IOException {
+            exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+            byte[] bytes = GsonTool.GSON.toJson(new RestApiAppResponse<>(false, null, message))
+                    .getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(status, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
+        }
+    }
+
+    static String readRequestBody(InputStream input, long contentLength) throws IOException {
+        if (contentLength > MAX_BODY_BYTES) throw new RequestBodyTooLargeException();
+        int initialSize = contentLength > 0 ? (int) contentLength : 8192;
+        ByteArrayOutputStream output = new ByteArrayOutputStream(initialSize);
+        byte[] buffer = new byte[8192];
+        int total = 0;
+        int read;
+        while ((read = input.read(buffer)) != -1) {
+            total += read;
+            if (total > MAX_BODY_BYTES) throw new RequestBodyTooLargeException();
+            output.write(buffer, 0, read);
+        }
+        return output.toString(StandardCharsets.UTF_8);
+    }
+
+    static class RequestBodyTooLargeException extends IOException {
     }
 }
