@@ -48,9 +48,11 @@ public class UserDao extends BaseDao<UserDto> {
         return result.getMatchedCount() > 0;
     }
 
-    public void creditBalance(String userName, double amount) {
-        collection.updateOne(new Document("userName", userName),
+    /** Credit a user; returns false when no such user exists any more. */
+    public boolean creditBalance(String userName, double amount) {
+        UpdateResult result = collection.updateOne(new Document("userName", userName),
                 new Document("$inc", new Document("balance", amount)));
+        return result.getMatchedCount() > 0;
     }
 
 }

@@ -106,4 +106,39 @@ public class TransferHandlerTest {
                 .updateOne((Bson) Mockito.any(), (Bson) Mockito.any());
         Mockito.verify(tools.mockTransactionCollection, Mockito.never()).insertOne(Mockito.any());
     }
+
+    @Test(singleThreaded = true)
+    public void missingRecipientAtCreditRefundsSender() {
+        var tools = new CollectionTestTools();
+        var auth = tools.createLogin();
+        UserDto from = new UserDto();
+        from.setUserName(auth.getUserName());
+        from.setBalance(100.0);
+        UserDto to = new UserDto();
+        to.setUserName("recipient");
+        to.setBalance(0.0);
+        Mockito.doReturn(new ArrayList<>(List.of(from.toDocument())),
+                        new ArrayList<>(List.of(to.toDocument())))
+                .when(tools.userfindIterable).into(Mockito.any());
+        // Debit succeeds, credit to the recipient matches nothing, refund succeeds.
+        Mockito.doReturn(UpdateResult.acknowledged(1, 1L, null),
+                        UpdateResult.acknowledged(0, 0L, null),
+                        UpdateResult.acknowledged(1, 1L, null))
+                .when(tools.mockUserCollection).updateOne((Bson) Mockito.any(), (Bson) Mockito.any());
+
+        ParsedRequest request = new ParsedRequest();
+        request.setCookieValue("auth", "raw-token");
+        request.setBody("{\"toId\":\"recipient\",\"amount\":50}");
+        var response = new TransferHandler().handleRequest(request).build();
+
+        Assert.assertEquals(response.status, StatusCodes.BAD_REQUEST);
+        ArgumentCaptor<Bson> filters = ArgumentCaptor.forClass(Bson.class);
+        ArgumentCaptor<Bson> updates = ArgumentCaptor.forClass(Bson.class);
+        Mockito.verify(tools.mockUserCollection, Mockito.times(3))
+                .updateOne(filters.capture(), updates.capture());
+        Assert.assertEquals(((Document) filters.getAllValues().get(2)).getString("userName"), auth.getUserName());
+        Assert.assertEquals(((Document) ((Document) updates.getAllValues().get(2)).get("$inc"))
+                .getDouble("balance"), 50.0);
+        Mockito.verify(tools.mockTransactionCollection, Mockito.never()).insertOne(Mockito.any());
+    }
 }

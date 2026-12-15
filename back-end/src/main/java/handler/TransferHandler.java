@@ -67,7 +67,12 @@ public class TransferHandler implements BaseHandler {
             return new HttpResponseBuilder().setStatus("400 Bad Request")
                     .setBody(new RestApiAppResponse<>(false, "Not enough funds."));
         }
-        userDao.creditBalance(toUser.getUserName(), transferRequestDto.amount);
+        if (!userDao.creditBalance(toUser.getUserName(), transferRequestDto.amount)) {
+            // Recipient vanished between lookup and credit: give the sender their money back.
+            userDao.creditBalance(fromUser.getUserName(), transferRequestDto.amount);
+            return new HttpResponseBuilder().setStatus("400 Bad Request")
+                    .setBody(new RestApiAppResponse<>(false, "Invalid user to transfer."));
+        }
 
         TransactionDao transactionDao = TransactionDao.getInstance();
         var transaction = new TransactionDto();
