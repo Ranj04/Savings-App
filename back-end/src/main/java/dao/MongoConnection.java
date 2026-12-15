@@ -12,7 +12,7 @@ import org.bson.Document;
 public class MongoConnection {
 
     private static final String mongoUrl = System.getenv().getOrDefault("MONGO_URL", "mongodb://localhost:27017");
-    private static final String mongoDb  = System.getenv().getOrDefault("MONGO_DB",  "Homework2");
+    private static final String mongoDb  = System.getenv().getOrDefault("MONGO_DB",  "savings");
 
     static {
         // Atlas shared-tier (M0/free) clusters sit behind a multi-tenant proxy that
