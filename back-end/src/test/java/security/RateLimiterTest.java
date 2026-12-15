@@ -63,4 +63,14 @@ public class RateLimiterTest {
         request.setRemoteAddress("10.0.0.4");
         Assert.assertEquals(request.getClientIp(), "10.0.0.4");
     }
+
+    @Test
+    public void expiredWindowsArePrunedOnceTheMapIsLarge() {
+        for (int i = 0; i <= RateLimiter.PRUNE_THRESHOLD; i++) {
+            RateLimiter.allowRegistration("10.0." + (i / 256) + "." + (i % 256));
+        }
+        RateLimiter.setClockForTests(Clock.fixed(Instant.parse("2026-01-01T02:00:00Z"), ZoneOffset.UTC));
+        RateLimiter.allowRegistration("192.0.2.1");
+        Assert.assertEquals(RateLimiter.trackedKeysForTests(), 1);
+    }
 }

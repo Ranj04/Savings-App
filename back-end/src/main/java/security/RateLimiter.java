@@ -8,6 +8,9 @@ public final class RateLimiter {
 
     private static final long LOGIN_WINDOW_MILLIS = 15 * 60 * 1000L;
     private static final long REGISTER_WINDOW_MILLIS = 60 * 60 * 1000L;
+    // Above this many tracked keys, expired windows are swept so arbitrary
+    // usernames or IPs can't grow the maps without bound.
+    static final int PRUNE_THRESHOLD = 10_000;
 
     private static final ConcurrentHashMap<String, Window> LOGIN_IP = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, Window> LOGIN_USER_FAILURES = new ConcurrentHashMap<>();
@@ -51,6 +54,9 @@ public final class RateLimiter {
     private static boolean incrementAndCheck(ConcurrentHashMap<String, Window> map, String key,
                                              int limit, long windowMillis) {
         long now = clock.millis();
+        if (map.size() > PRUNE_THRESHOLD) {
+            map.values().removeIf(w -> now - w.startedAt >= windowMillis);
+        }
         Window value = map.compute(key, (ignored, existing) -> {
             if (existing == null || now - existing.startedAt >= windowMillis) {
                 return new Window(now, 1);
@@ -65,6 +71,10 @@ public final class RateLimiter {
         Window value = map.computeIfPresent(key, (ignored, existing) ->
                 now - existing.startedAt >= windowMillis ? null : existing);
         return value == null ? 0 : value.count;
+    }
+
+    static int trackedKeysForTests() {
+        return LOGIN_IP.size() + LOGIN_USER_FAILURES.size() + REGISTER_IP.size();
     }
 
     private static String normalize(String value) {
