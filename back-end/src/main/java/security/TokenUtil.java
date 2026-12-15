@@ -1,6 +1,8 @@
 package security;
 
 import java.security.SecureRandom;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 
 /**
  * Generates opaque, unguessable session tokens from a CSPRNG.
@@ -26,5 +28,22 @@ public final class TokenUtil {
             sb.append(Character.forDigit(b & 0xF, 16));
         }
         return sb.toString();
+    }
+
+    /** One-way representation used for session tokens stored in Mongo. */
+    public static String hashToken(String token) {
+        if (token == null) return null;
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(token.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(digest.length * 2);
+            for (byte b : digest) {
+                sb.append(Character.forDigit((b >> 4) & 0xF, 16));
+                sb.append(Character.forDigit(b & 0xF, 16));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            throw new IllegalStateException("Unable to hash session token", e);
+        }
     }
 }

@@ -4,6 +4,7 @@ import dao.AuthDao;
 import request.ParsedRequest;
 import response.HttpResponseBuilder;
 import response.RestApiAppResponse;
+import security.TokenUtil;
 
 public class LogoutHandler implements BaseHandler {
     @Override
@@ -12,7 +13,7 @@ public class LogoutHandler implements BaseHandler {
         // then clear the cookie on the client.
         String token = request.getCookieValue("auth");
         if (token != null && !token.isBlank()) {
-            AuthDao.getInstance().deleteByHash(token);
+            AuthDao.getInstance().deleteByHash(TokenUtil.hashToken(token));
         }
         return new HttpResponseBuilder()
                 .setStatus(StatusCodes.OK)

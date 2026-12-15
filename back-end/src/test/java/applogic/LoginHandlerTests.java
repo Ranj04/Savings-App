@@ -18,11 +18,14 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 import request.ParsedRequest;
 import security.PasswordUtil;
+import security.RateLimiter;
+import security.TokenUtil;
 
 public class LoginHandlerTests {
 
   @Test(singleThreaded = true)
   public void loginTest() {
+    RateLimiter.resetForTests();
     FindIterable findIterable = Mockito.mock(FindIterable.class);
 
     MongoCollection mockUserCollection = Mockito.mock(MongoCollection.class);
@@ -48,10 +51,7 @@ public class LoginHandlerTests {
     ParsedRequest parsedRequest = new ParsedRequest();
     parsedRequest.setPath("/login");
 
-    var login = new UserDto();
-    login.setUserName(userName);
-    login.setPassword(password); // plaintext password the client submits
-    parsedRequest.setBody(GsonTool.GSON.toJson(login));
+    parsedRequest.setBody("{\"userName\":\"" + userName + "\",\"password\":\"" + password + "\"}");
 
     var handler = HandlerFactory.getHandler(parsedRequest);
     var builder = handler.handleRequest(parsedRequest);
@@ -70,17 +70,19 @@ public class LoginHandlerTests {
     ArgumentCaptor<Document> authCaptor = ArgumentCaptor.forClass(Document.class);
     Mockito.verify(mockAuthCollection).insertOne(authCaptor.capture());
     Assert.assertEquals(authCaptor.getAllValues().get(0).get("userName"), userName);
-    String token = authCaptor.getAllValues().get(0).getString("hash");
-    Assert.assertNotNull(token);
-    Assert.assertTrue(res.headers.get("Set-Cookie").contains(token));
+    String storedHash = authCaptor.getAllValues().get(0).getString("hash");
+    String rawToken = res.headers.get("Set-Cookie").split("=", 2)[1].split(";", 2)[0];
+    Assert.assertEquals(storedHash, TokenUtil.hashToken(rawToken));
+    Assert.assertFalse(res.headers.get("Set-Cookie").contains(storedHash));
     // The token must not be the old forgeable sha256(userName + expireTime) value.
-    Assert.assertNotEquals(token,
+    Assert.assertNotEquals(storedHash,
         org.apache.commons.codec.digest.DigestUtils.sha256Hex(
             userName + authCaptor.getAllValues().get(0).getLong("expireTime")));
   }
 
   @Test(singleThreaded = true)
   public void loginRejectsWrongPassword() {
+    RateLimiter.resetForTests();
     FindIterable findIterable = Mockito.mock(FindIterable.class);
     MongoCollection mockUserCollection = Mockito.mock(MongoCollection.class);
     MongoCollection mockAuthCollection = Mockito.mock(MongoCollection.class);
@@ -98,10 +100,7 @@ public class LoginHandlerTests {
 
     ParsedRequest parsedRequest = new ParsedRequest();
     parsedRequest.setPath("/login");
-    var login = new UserDto();
-    login.setUserName("alice");
-    login.setPassword("the-wrong-password");
-    parsedRequest.setBody(GsonTool.GSON.toJson(login));
+    parsedRequest.setBody("{\"userName\":\"alice\",\"password\":\"the-wrong-password\"}");
 
     var handler = HandlerFactory.getHandler(parsedRequest);
     var res = handler.handleRequest(parsedRequest).build();

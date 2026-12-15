@@ -3,6 +3,7 @@ package handler;
 import dao.AuthDao;
 import org.bson.Document;
 import request.ParsedRequest;
+import security.TokenUtil;
 
 public class AuthFilter {
 
@@ -21,7 +22,7 @@ public class AuthFilter {
             return result;
         }
 
-        Document filter = new Document("hash", authHash);
+        Document filter = new Document("hash", TokenUtil.hashToken(authHash));
         var authRes = authDao.query(filter);
         if (authRes.isEmpty()) {
             result.isLoggedIn = false;

@@ -9,6 +9,9 @@ import org.junit.Assert;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 import request.ParsedRequest;
+import security.TokenUtil;
+import org.mockito.ArgumentCaptor;
+import org.bson.conversions.Bson;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +39,7 @@ public class AuthFilterTests {
         request.setCookieValue("auth", hash);
 
         var authEntry = new AuthDto();
-        authEntry.setHash(hash);
+        authEntry.setHash(TokenUtil.hashToken(hash));
         authEntry.setUserName(userName);
         authEntry.setExpireTime(java.time.Instant.now().getEpochSecond() + 86_400L);
         List<Document> returnList = new ArrayList();
@@ -46,5 +49,8 @@ public class AuthFilterTests {
         AuthFilter.AuthResult result = AuthFilter.doFilter(request);
         Assert.assertTrue(result.isLoggedIn);
         Assert.assertEquals(result.userName, userName);
+        ArgumentCaptor<Bson> filter = ArgumentCaptor.forClass(Bson.class);
+        Mockito.verify(testTools.mockAuthCollection).find(filter.capture());
+        Assert.assertEquals(((Document) filter.getValue()).getString("hash"), TokenUtil.hashToken(hash));
     }
 }

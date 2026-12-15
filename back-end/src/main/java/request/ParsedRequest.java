@@ -12,13 +12,19 @@ public class ParsedRequest {
 
     private String method;
     private String body;
+    private String remoteAddress;
 
     public String getQueryParam(String key) {
         return queryMap.get(key);
     }
 
     public String getHeaderValue(String key) {
-        return headerMap.get(key);
+        String direct = headerMap.get(key);
+        if (direct != null) return direct;
+        return headerMap.entrySet().stream()
+                .filter(entry -> entry.getKey().equalsIgnoreCase(key))
+                .map(Map.Entry::getValue)
+                .findFirst().orElse(null);
     }
 
     public void setQueryParam(String key, String value) {
@@ -71,5 +77,18 @@ public class ParsedRequest {
 
     public String getCookieValue(String key) {
         return cookieMap.get(key);
+    }
+
+    public void setRemoteAddress(String remoteAddress) {
+        this.remoteAddress = remoteAddress;
+    }
+
+    public String getClientIp() {
+        String forwarded = getHeaderValue("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            String first = forwarded.split(",", 2)[0].trim();
+            if (!first.isEmpty()) return first;
+        }
+        return remoteAddress == null || remoteAddress.isBlank() ? "unknown" : remoteAddress;
     }
 }
