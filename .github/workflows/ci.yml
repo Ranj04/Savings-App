@@ -60,7 +60,7 @@ jobs:
         run: mvn -q -f back-end/pom.xml -Dcheckstyle.skip=true test
 
       - name: Set up Node 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
