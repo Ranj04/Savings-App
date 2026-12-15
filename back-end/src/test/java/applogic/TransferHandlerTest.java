@@ -14,6 +14,8 @@ import request.ParsedRequest;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.mongodb.client.result.UpdateResult;
+import org.bson.conversions.Bson;
 
 public class TransferHandlerTest {
 
@@ -48,12 +50,26 @@ public class TransferHandlerTest {
         Mockito.doReturn(new ArrayList<>(List.of(fromUser.toDocument())),
                         new ArrayList<>(List.of(toUser.toDocument())))
                 .when(tools.userfindIterable).into(Mockito.any());
+        Mockito.doReturn(UpdateResult.acknowledged(1, 1L, null))
+                .when(tools.mockUserCollection).updateOne((Bson) Mockito.any(), (Bson) Mockito.any());
 
         ArgumentCaptor<Document> transactionCaptor = ArgumentCaptor.forClass(Document.class);
 
         var builder = handler.handleRequest(parsedRequest);
         var res = builder.build();
         Assert.assertEquals(res.status, StatusCodes.OK);
+        Assert.assertFalse(res.body.contains("password"));
+        Assert.assertFalse(res.body.contains("userName"));
+
+        ArgumentCaptor<Bson> updateFilter = ArgumentCaptor.forClass(Bson.class);
+        ArgumentCaptor<Bson> update = ArgumentCaptor.forClass(Bson.class);
+        Mockito.verify(tools.mockUserCollection, Mockito.times(2))
+                .updateOne(updateFilter.capture(), update.capture());
+        Document debitFilter = (Document) updateFilter.getAllValues().get(0);
+        Assert.assertEquals(debitFilter.getString("userName"), auth.getUserName());
+        Assert.assertEquals(((Document) debitFilter.get("balance")).getDouble("$gte"), amount);
+        Assert.assertEquals(((Document) ((Document) update.getAllValues().get(0)).get("$inc"))
+                .getDouble("balance"), -amount);
 
         Mockito.verify(tools.mockTransactionCollection).insertOne(transactionCaptor.capture());
         var allTransactions = transactionCaptor.getAllValues();
@@ -61,5 +77,33 @@ public class TransferHandlerTest {
         Assert.assertEquals(allTransactions.get(0).get("toId"), recipient);
         Assert.assertEquals(allTransactions.get(0).get("amount"), amount);
         Assert.assertEquals(allTransactions.get(0).get("transactionType"), "Transfer");
+    }
+
+    @Test(singleThreaded = true)
+    public void insufficientFundsDoesNotCreditRecipient() {
+        var tools = new CollectionTestTools();
+        var auth = tools.createLogin();
+        UserDto from = new UserDto();
+        from.setUserName(auth.getUserName());
+        from.setBalance(10.0);
+        UserDto to = new UserDto();
+        to.setUserName("recipient");
+        to.setBalance(0.0);
+        Mockito.doReturn(new ArrayList<>(List.of(from.toDocument())),
+                        new ArrayList<>(List.of(to.toDocument())))
+                .when(tools.userfindIterable).into(Mockito.any());
+        Mockito.doReturn(UpdateResult.acknowledged(0, 0L, null))
+                .when(tools.mockUserCollection).updateOne((Bson) Mockito.any(), (Bson) Mockito.any());
+
+        ParsedRequest request = new ParsedRequest();
+        request.setCookieValue("auth", "raw-token");
+        request.setBody("{\"toId\":\"recipient\",\"amount\":50}");
+        var response = new TransferHandler().handleRequest(request).build();
+
+        Assert.assertEquals(response.status, StatusCodes.BAD_REQUEST);
+        Assert.assertTrue(response.body.contains("Not enough funds"));
+        Mockito.verify(tools.mockUserCollection, Mockito.times(1))
+                .updateOne((Bson) Mockito.any(), (Bson) Mockito.any());
+        Mockito.verify(tools.mockTransactionCollection, Mockito.never()).insertOne(Mockito.any());
     }
 }

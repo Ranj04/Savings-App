@@ -13,6 +13,7 @@ import response.HttpResponseBuilder;
 import response.RestApiAppResponse;
 
 import java.util.List;
+import java.util.Map;
 
 public class TransferHandler implements BaseHandler {
 
@@ -25,16 +26,22 @@ public class TransferHandler implements BaseHandler {
 
         UserDao userDao = UserDao.getInstance();
 
-        TransferRequestDto transferRequestDto = GsonTool.GSON.fromJson(request.getBody(),
-                TransferRequestDto.class);
+        TransferRequestDto transferRequestDto;
+        try {
+            transferRequestDto = GsonTool.GSON.fromJson(request.getBody(), TransferRequestDto.class);
+        } catch (RuntimeException e) {
+            transferRequestDto = null;
+        }
 
         // A missing or non-positive amount must be rejected. Without this check a
         // negative amount would *increase* the sender's balance and drain the
         // recipient's — a fund-theft bug.
         if (transferRequestDto == null || transferRequestDto.toId == null
-                || !(transferRequestDto.amount > 0)) {
+                || !Double.isFinite(transferRequestDto.amount)
+                || transferRequestDto.amount <= 0 || transferRequestDto.amount > 1_000_000_000d) {
             return new HttpResponseBuilder().setStatus("400 Bad Request")
-                    .setBody(new RestApiAppResponse<>(false, "A positive amount and a recipient are required."));
+                    .setBody(new RestApiAppResponse<>(false,
+                            "An amount between 0 and 1,000,000,000 and a recipient are required."));
         }
 
         List<UserDto> fromList = userDao.query(new Document("userName", authResult.userName));
@@ -56,15 +63,11 @@ public class TransferHandler implements BaseHandler {
                     .setBody(new RestApiAppResponse<>(false, "Cannot transfer to yourself."));
         }
 
-        if (fromUser.getBalance() < transferRequestDto.amount) {
+        if (!userDao.tryDebitBalance(fromUser.getUserName(), transferRequestDto.amount)) {
             return new HttpResponseBuilder().setStatus("400 Bad Request")
                     .setBody(new RestApiAppResponse<>(false, "Not enough funds."));
         }
-
-        fromUser.setBalance(fromUser.getBalance() - transferRequestDto.amount);
-        toUser.setBalance(toUser.getBalance() + transferRequestDto.amount);
-        userDao.put(fromUser);
-        userDao.put(toUser);
+        userDao.creditBalance(toUser.getUserName(), transferRequestDto.amount);
 
         TransactionDao transactionDao = TransactionDao.getInstance();
         var transaction = new TransactionDto();
@@ -74,7 +77,8 @@ public class TransferHandler implements BaseHandler {
         transaction.setUserId(authResult.userName);
         transactionDao.put(transaction);
 
-        var res = new RestApiAppResponse<>(true, List.of(fromUser, toUser), null);
+        // Never return either user document: it contains private account metadata.
+        var res = new RestApiAppResponse<>(true, Map.of("amount", transferRequestDto.amount), null);
         return new HttpResponseBuilder().setStatus("200 OK").setBody(res);
     }
 

@@ -1,6 +1,7 @@
 package dao;
 
 import com.mongodb.client.MongoCollection;
+import com.mongodb.client.result.UpdateResult;
 import dto.UserDto;
 
 import java.util.ArrayList;
@@ -36,6 +37,20 @@ public class UserDao extends BaseDao<UserDto> {
                 .stream()
                 .map(UserDto::fromDocument)
                 .collect(Collectors.toList());
+    }
+
+    /** Atomically debit a user only when the current balance covers the amount. */
+    public boolean tryDebitBalance(String userName, double amount) {
+        Document filter = new Document("userName", userName)
+                .append("balance", new Document("$gte", amount));
+        UpdateResult result = collection.updateOne(filter,
+                new Document("$inc", new Document("balance", -amount)));
+        return result.getMatchedCount() > 0;
+    }
+
+    public void creditBalance(String userName, double amount) {
+        collection.updateOne(new Document("userName", userName),
+                new Document("$inc", new Document("balance", amount)));
     }
 
 }

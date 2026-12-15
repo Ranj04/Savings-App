@@ -7,7 +7,9 @@ public class UserDto extends BaseDto {
 
     @SerializedName(value = "userName", alternate = {"username"})
     private String userName;
-    private String password;
+    // Gson ignores transient fields, so password hashes can never be serialized
+    // into an HTTP response. Mongo persistence still uses toDocument().
+    private transient String password;
     private Double balance = 0.0d;
     private Double debt = 0.0d;
 
