@@ -84,10 +84,14 @@ public class ParsedRequest {
     }
 
     public String getClientIp() {
+        // The app runs behind exactly one proxy (Railway's edge or the compose
+        // nginx), which appends the address it saw. Earlier entries come from the
+        // client and can be forged, so only the last one is trusted.
         String forwarded = getHeaderValue("X-Forwarded-For");
         if (forwarded != null && !forwarded.isBlank()) {
-            String first = forwarded.split(",", 2)[0].trim();
-            if (!first.isEmpty()) return first;
+            String[] parts = forwarded.split(",");
+            String last = parts[parts.length - 1].trim();
+            if (!last.isEmpty()) return last;
         }
         return remoteAddress == null || remoteAddress.isBlank() ? "unknown" : remoteAddress;
     }

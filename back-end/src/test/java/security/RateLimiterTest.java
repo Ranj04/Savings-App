@@ -49,10 +49,18 @@ public class RateLimiterTest {
     }
 
     @Test
-    public void clientIpUsesFirstForwardedAddress() {
+    public void clientIpUsesProxyAppendedForwardedAddress() {
         ParsedRequest request = new ParsedRequest();
         request.setRemoteAddress("10.0.0.4");
-        request.setHeaderValue("x-forwarded-for", "203.0.113.8, 10.0.0.3");
+        // A client-supplied (forged) entry comes first; the proxy appends the real address.
+        request.setHeaderValue("x-forwarded-for", "198.51.100.1, 203.0.113.8");
         Assert.assertEquals(request.getClientIp(), "203.0.113.8");
+    }
+
+    @Test
+    public void clientIpFallsBackToRemoteAddress() {
+        ParsedRequest request = new ParsedRequest();
+        request.setRemoteAddress("10.0.0.4");
+        Assert.assertEquals(request.getClientIp(), "10.0.0.4");
     }
 }
