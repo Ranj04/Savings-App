@@ -129,9 +129,9 @@ bank linking. Copy `.env.example` to `.env`.
 |----------|---------|---------|
 | `PORT` | `1299` | Backend HTTP port |
 | `MONGO_URL` | `mongodb://localhost:27017` | MongoDB connection string |
-| `MONGO_DB` | `savings` | Database name |
+| `MONGO_DB` | `Homework2` | Database name (docker-compose and the Railway steps set `savings`) |
 | `APP_ORIGIN` | `http://localhost:3000` | Allowed CORS origin for the SPA (dev) |
-| `APP_ENV` | _(unset)_ | Set to `production` to add the `Secure` cookie flag (HTTPS) |
+| `APP_ENV` | _(unset)_ | Set to `production` to add the `Secure` cookie flag (HTTPS); in production Plaid linking also requires `PLAID_TOKEN_KEY` |
 | `STATIC_DIR` | _(unset)_ | Directory of the built SPA; set in the single-image deploy |
 | `PLAID_CLIENT_ID` | _(unset)_ | Plaid client id |
 | `PLAID_SECRET` | _(unset)_ | Plaid secret |
