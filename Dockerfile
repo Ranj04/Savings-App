@@ -2,7 +2,7 @@
 # REST API and the bundled React app on one port (one origin → cookies just work).
 
 # --- Build the React frontend ---
-FROM node:22-alpine AS frontend
+FROM node:26-alpine AS frontend
 WORKDIR /fe
 COPY front-end/package.json front-end/package-lock.json ./
 RUN npm ci || npm install
