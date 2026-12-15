@@ -7,7 +7,7 @@ atomic and concurrency-safe, so usable funds and goal allocations can never drif
 out of sync.
 
 The backend is a Java 21 service built directly on the JDK HTTP server (no Spring,
-no servlet container); the frontend is a React 18 single-page app. In production
+no servlet container); the frontend is a React 19 single-page app. In production
 the Java server also serves the compiled React bundle, so the whole app runs from
 a single origin.
 
@@ -39,7 +39,7 @@ a single origin.
 
 | Area | Choices |
 |------|---------|
-| Frontend | React 18 (Create React App), React Router 7, `fetch`, cookie auth |
+| Frontend | React 19 (Create React App), React Router 7, `fetch`, cookie auth |
 | Backend | Java 21, `com.sun.net.httpserver` HTTP server, Gson, MongoDB Java driver |
 | Database | MongoDB (local, Docker, or Atlas) |
 | Auth | `HttpOnly` session cookie + PBKDF2-HMAC-SHA256 password hashing |
