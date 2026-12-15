@@ -20,15 +20,28 @@ public class CreateDepositHandler implements BaseHandler {
         var auth = AuthFilter.doFilter(request);
         if (!auth.isLoggedIn) return new HttpResponseBuilder().setStatus(StatusCodes.UNAUTHORIZED);
 
-        JsonObject json = GsonTool.GSON.fromJson(request.getBody(), JsonObject.class);
+        JsonObject json;
+        try {
+            json = GsonTool.GSON.fromJson(request.getBody(), JsonObject.class);
+        } catch (RuntimeException e) {
+            json = null;
+        }
         if (json == null || !json.has("accountId") || !json.has("goalId") || !json.has("amount")) {
             return new HttpResponseBuilder().setStatus(StatusCodes.BAD_REQUEST)
                     .setBody(new RestApiAppResponse<>(false, null, "accountId, goalId, amount are required"));
         }
 
-        String accountId = IdUtil.asId(json.get("accountId"));
-        String goalId = IdUtil.asId(json.get("goalId"));
-        double amount = json.get("amount").getAsDouble();
+        String accountId;
+        String goalId;
+        double amount;
+        try {
+            accountId = IdUtil.asId(json.get("accountId"));
+            goalId = IdUtil.asId(json.get("goalId"));
+            amount = json.get("amount").getAsDouble();
+        } catch (RuntimeException e) {
+            return new HttpResponseBuilder().setStatus(StatusCodes.BAD_REQUEST)
+                    .setBody(new RestApiAppResponse<>(false, null, "amount must be numeric"));
+        }
         if (accountId == null || goalId == null) {
             return new HttpResponseBuilder().setStatus(StatusCodes.BAD_REQUEST)
                     .setBody(new RestApiAppResponse<>(false, null, "Invalid accountId or goalId"));

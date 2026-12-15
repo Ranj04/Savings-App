@@ -27,18 +27,34 @@ public class CreateRoutineHandler implements BaseHandler {
         var auth = AuthFilter.doFilter(request);
         if (!auth.isLoggedIn) return new HttpResponseBuilder().setStatus(StatusCodes.UNAUTHORIZED);
 
-        JsonObject json = GsonTool.GSON.fromJson(request.getBody(), JsonObject.class);
+        JsonObject json;
+        try {
+            json = GsonTool.GSON.fromJson(request.getBody(), JsonObject.class);
+        } catch (RuntimeException e) {
+            json = null;
+        }
         if (json == null || !json.has("accountId") || !json.has("goalId") || !json.has("amount")) {
             return new HttpResponseBuilder().setStatus(StatusCodes.BAD_REQUEST)
                     .setBody(new RestApiAppResponse<>(false, null, "accountId, goalId and amount are required"));
         }
-        String accountId = IdUtil.asId(json.get("accountId"));
-        String goalId = IdUtil.asId(json.get("goalId"));
-        double amount = json.get("amount").getAsDouble();
-        int dayOfMonth = json.has("dayOfMonth") ? json.get("dayOfMonth").getAsInt() : 1;
-        String name = json.has("name") && !json.get("name").isJsonNull() ? json.get("name").getAsString() : null;
+        String accountId;
+        String goalId;
+        double amount;
+        int dayOfMonth;
+        String name;
+        try {
+            accountId = IdUtil.asId(json.get("accountId"));
+            goalId = IdUtil.asId(json.get("goalId"));
+            amount = json.get("amount").getAsDouble();
+            dayOfMonth = json.has("dayOfMonth") ? json.get("dayOfMonth").getAsInt() : 1;
+            name = json.has("name") && !json.get("name").isJsonNull() ? json.get("name").getAsString() : null;
+        } catch (RuntimeException e) {
+            return new HttpResponseBuilder().setStatus(StatusCodes.BAD_REQUEST)
+                    .setBody(new RestApiAppResponse<>(false, null, "amount must be numeric"));
+        }
 
-        if (accountId == null || goalId == null || amount <= 0) {
+        if (accountId == null || goalId == null || !Double.isFinite(amount)
+                || amount <= 0 || amount > 1_000_000_000d) {
             return new HttpResponseBuilder().setStatus(StatusCodes.BAD_REQUEST)
                     .setBody(new RestApiAppResponse<>(false, null, "A valid accountId, goalId and positive amount are required"));
         }

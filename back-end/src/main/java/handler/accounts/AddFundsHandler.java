@@ -27,16 +27,29 @@ public class AddFundsHandler implements BaseHandler {
         var auth = AuthFilter.doFilter(request);
         if (!auth.isLoggedIn) return new HttpResponseBuilder().setStatus(StatusCodes.UNAUTHORIZED);
 
-        JsonObject json = GsonTool.GSON.fromJson(request.getBody(), JsonObject.class);
+        JsonObject json;
+        try {
+            json = GsonTool.GSON.fromJson(request.getBody(), JsonObject.class);
+        } catch (RuntimeException e) {
+            json = null;
+        }
         if (json == null || !json.has("accountId") || !json.has("amount")) {
             return new HttpResponseBuilder().setStatus(StatusCodes.BAD_REQUEST)
                     .setBody(new RestApiAppResponse<>(false, null, "accountId and amount are required"));
         }
-        String accountId = IdUtil.asId(json.get("accountId"));
-        double amount = json.get("amount").getAsDouble();
-        if (accountId == null || amount <= 0) {
+        String accountId;
+        double amount;
+        try {
+            accountId = IdUtil.asId(json.get("accountId"));
+            amount = json.get("amount").getAsDouble();
+        } catch (RuntimeException e) {
             return new HttpResponseBuilder().setStatus(StatusCodes.BAD_REQUEST)
-                    .setBody(new RestApiAppResponse<>(false, null, "A valid accountId and positive amount are required"));
+                    .setBody(new RestApiAppResponse<>(false, null, "amount must be numeric"));
+        }
+        if (accountId == null || !Double.isFinite(amount) || amount <= 0 || amount > 1_000_000_000d) {
+            return new HttpResponseBuilder().setStatus(StatusCodes.BAD_REQUEST)
+                    .setBody(new RestApiAppResponse<>(false, null,
+                            "A valid accountId and amount between 0 and 1,000,000,000 are required"));
         }
 
         ObjectId id;

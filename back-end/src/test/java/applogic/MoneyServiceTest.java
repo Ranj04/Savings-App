@@ -9,9 +9,30 @@ import org.bson.types.ObjectId;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import org.testng.annotations.DataProvider;
 import service.MoneyService;
 
 public class MoneyServiceTest {
+
+    @DataProvider(name = "invalidAmounts")
+    public Object[][] invalidAmounts() {
+        return new Object[][]{{Double.NaN}, {Double.POSITIVE_INFINITY}, {Double.NEGATIVE_INFINITY},
+                {-1.0}, {0.0}, {1_000_000_001d}};
+    }
+
+    @Test(dataProvider = "invalidAmounts")
+    public void rejectsNonFiniteNonPositiveAndExcessiveAmounts(double amount) {
+        AccountDao acc = Mockito.mock(AccountDao.class);
+        GoalDao goals = Mockito.mock(GoalDao.class);
+        TransactionDao txn = Mockito.mock(TransactionDao.class);
+        try {
+            new MoneyService(acc, goals, txn).allocate("u", new ObjectId(), new ObjectId(), amount);
+            Assert.fail("Expected invalid amount to be rejected");
+        } catch (MoneyService.MoneyException e) {
+            Assert.assertEquals(e.status, 400);
+        }
+        Mockito.verifyNoInteractions(acc, goals, txn);
+    }
 
     private GoalDto goalIn(ObjectId accId) {
         GoalDto g = new GoalDto();

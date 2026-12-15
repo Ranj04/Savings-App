@@ -29,8 +29,15 @@ public class TransferBetweenAccountsHandler implements BaseHandler {
     var auth = AuthFilter.doFilter(req);
     if (!auth.isLoggedIn) return new HttpResponseBuilder().setStatus(StatusCodes.UNAUTHORIZED);
 
-    Body b = new Gson().fromJson(req.getBody(), Body.class);
-    if (b == null || b.amount == null || b.amount <= 0 || b.fromAccountId == null || b.toAccountId == null) {
+    Body b;
+    try {
+      b = new Gson().fromJson(req.getBody(), Body.class);
+    } catch (RuntimeException e) {
+      b = null;
+    }
+    if (b == null || b.amount == null || !Double.isFinite(b.amount)
+        || b.amount <= 0 || b.amount > 1_000_000_000d
+        || b.fromAccountId == null || b.toAccountId == null) {
       return new HttpResponseBuilder().setStatus(StatusCodes.BAD_REQUEST)
           .setBody(new RestApiAppResponse<>(false, null, "fromAccountId, toAccountId and positive amount required"));
     }

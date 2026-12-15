@@ -40,7 +40,8 @@ public class TransferGoalsHandler implements BaseHandler {
                     .setBody(new RestApiAppResponse<>(false, null, "Invalid request body"));
         }
 
-        if (fromGoalId == null || toGoalId == null || amount <= 0) {
+        if (fromGoalId == null || toGoalId == null || !Double.isFinite(amount)
+                || amount <= 0 || amount > 1_000_000_000d) {
             return new HttpResponseBuilder().setStatus(StatusCodes.BAD_REQUEST)
                     .setBody(new RestApiAppResponse<>(false, null, "fromGoalId, toGoalId and a positive amount are required"));
         }

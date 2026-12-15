@@ -47,8 +47,8 @@ public class MoneyService {
     }
 
     private static void requirePositive(double amount) {
-        if (!(amount > 0)) {
-            throw new MoneyException(400, "Amount must be greater than 0");
+        if (!Double.isFinite(amount) || amount <= 0 || amount > 1_000_000_000d) {
+            throw new MoneyException(400, "Amount must be between 0 and 1,000,000,000");
         }
     }
 

@@ -37,7 +37,8 @@ public class ContributeGoalHandler implements BaseHandler {
             // fall through to validation below
         }
 
-        if (goalIdStr == null || goalIdStr.isBlank() || amountVal == null || amountVal <= 0) {
+        if (goalIdStr == null || goalIdStr.isBlank() || amountVal == null
+                || !Double.isFinite(amountVal) || amountVal <= 0 || amountVal > 1_000_000_000d) {
             return new HttpResponseBuilder().setStatus(StatusCodes.BAD_REQUEST)
                     .setBody(new RestApiAppResponse<>(false, null, "Invalid goalId or amount"));
         }
