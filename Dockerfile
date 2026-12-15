@@ -18,7 +18,7 @@ COPY back-end/src ./src
 RUN mvn -q -DskipTests -Dcheckstyle.skip=true package
 
 # --- Runtime ---
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 COPY --from=backend /be/target/banking-app-jar-with-dependencies.jar app.jar
 COPY --from=frontend /fe/build ./static
