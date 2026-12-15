@@ -7,6 +7,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Function;
 
 /**
  * AES-GCM encryption for secrets at rest (Plaid access tokens). The key comes from
@@ -20,23 +22,33 @@ public final class CryptoUtil {
     private static final int IV_LEN = 12;
     private static final int TAG_BITS = 128;
     private static final String PREFIX = "enc:";
-    private static final byte[] KEY = loadKey();
+    private static final AtomicBoolean WARNED = new AtomicBoolean();
+    private static volatile Function<String, String> envLookup = System::getenv;
 
     private CryptoUtil() {
     }
 
     public static boolean isEnabled() {
-        return KEY != null;
+        return loadKey() != null;
     }
 
     public static String encrypt(String plaintext) {
         if (plaintext == null) return null;
-        if (KEY == null) return plaintext; // dev fallback
+        byte[] key = loadKey();
+        if (key == null) {
+            if (isProduction()) {
+                throw new IllegalStateException("Bank linking is not configured");
+            }
+            if (WARNED.compareAndSet(false, true)) {
+                System.err.println("WARNING: PLAID_TOKEN_KEY is unset; storing Plaid tokens in plaintext for local development");
+            }
+            return plaintext;
+        }
         try {
             byte[] iv = new byte[IV_LEN];
             RNG.nextBytes(iv);
             Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
-            c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(KEY, "AES"), new GCMParameterSpec(TAG_BITS, iv));
+            c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(key, "AES"), new GCMParameterSpec(TAG_BITS, iv));
             byte[] ct = c.doFinal(plaintext.getBytes(StandardCharsets.UTF_8));
             byte[] out = new byte[iv.length + ct.length];
             System.arraycopy(iv, 0, out, 0, iv.length);
@@ -50,7 +62,8 @@ public final class CryptoUtil {
     public static String decrypt(String stored) {
         if (stored == null) return null;
         if (!stored.startsWith(PREFIX)) return stored; // plaintext (dev)
-        if (KEY == null) {
+        byte[] key = loadKey();
+        if (key == null) {
             throw new IllegalStateException("Stored secret is encrypted but PLAID_TOKEN_KEY is not set");
         }
         try {
@@ -58,7 +71,7 @@ public final class CryptoUtil {
             byte[] iv = new byte[IV_LEN];
             System.arraycopy(in, 0, iv, 0, IV_LEN);
             Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
-            c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(KEY, "AES"), new GCMParameterSpec(TAG_BITS, iv));
+            c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new GCMParameterSpec(TAG_BITS, iv));
             byte[] pt = c.doFinal(in, IV_LEN, in.length - IV_LEN);
             return new String(pt, StandardCharsets.UTF_8);
         } catch (Exception e) {
@@ -67,7 +80,7 @@ public final class CryptoUtil {
     }
 
     private static byte[] loadKey() {
-        String k = System.getenv("PLAID_TOKEN_KEY");
+        String k = envLookup.apply("PLAID_TOKEN_KEY");
         if (k == null || k.isBlank()) {
             return null;
         }
@@ -84,5 +97,20 @@ public final class CryptoUtil {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    private static boolean isProduction() {
+        return "production".equalsIgnoreCase(envLookup.apply("APP_ENV"));
+    }
+
+    static void setEnvironmentForTests(String appEnv, String plaidTokenKey) {
+        envLookup = key -> "APP_ENV".equals(key) ? appEnv
+                : "PLAID_TOKEN_KEY".equals(key) ? plaidTokenKey : null;
+        WARNED.set(false);
+    }
+
+    static void resetEnvironmentForTests() {
+        envLookup = System::getenv;
+        WARNED.set(false);
     }
 }

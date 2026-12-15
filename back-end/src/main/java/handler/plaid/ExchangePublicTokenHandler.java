@@ -53,7 +53,13 @@ public class ExchangePublicTokenHandler implements BaseHandler {
 
             PlaidItemDto item = new PlaidItemDto();
             item.userName = auth.userName;
-            item.accessTokenEnc = CryptoUtil.encrypt(accessToken);
+            try {
+                item.accessTokenEnc = CryptoUtil.encrypt(accessToken);
+            } catch (IllegalStateException e) {
+                return new HttpResponseBuilder().setStatus("503 Service Unavailable")
+                        .setBody(new RestApiAppResponse<>(false, null,
+                                "Bank linking is not configured"));
+            }
             item.institutionName = institutionName;
             item.createdAt = System.currentTimeMillis();
             PlaidItemDao.getInstance().put(item);
