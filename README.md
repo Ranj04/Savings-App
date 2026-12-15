@@ -39,7 +39,7 @@ a single origin.
 
 | Area | Choices |
 |------|---------|
-| Frontend | React 18 (Create React App), React Router 6, `fetch`, cookie auth |
+| Frontend | React 18 (Create React App), React Router 7, `fetch`, cookie auth |
 | Backend | Java 21, `com.sun.net.httpserver` HTTP server, Gson, MongoDB Java driver |
 | Database | MongoDB (local, Docker, or Atlas) |
 | Auth | `HttpOnly` session cookie + PBKDF2-HMAC-SHA256 password hashing |

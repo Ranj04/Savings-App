@@ -17,13 +17,13 @@ The app is a two-tier system:
   `com.sun.net.httpserver.HttpServer` (no Spring / no servlet container). It
   exposes a JSON REST API, persists to MongoDB, and — in production — also
   serves the compiled React bundle so the whole app runs from a single origin.
-- **Frontend** — a Create React App single-page app (React 18 + React Router 6)
+- **Frontend** — a Create React App single-page app (React 18 + React Router 7)
   that talks to the API with `fetch` and an `HttpOnly` session cookie.
 
 ```
                        ┌─────────────────────────────────────────────┐
                        │                Browser (SPA)                 │
-                       │   React 18 · React Router 6 · api/client.js  │
+                       │   React 18 · React Router 7 · api/client.js  │
                        └───────────────┬─────────────────────────────┘
                                        │  fetch(credentials: 'include')
                                        │  cookie: auth=<session token>
