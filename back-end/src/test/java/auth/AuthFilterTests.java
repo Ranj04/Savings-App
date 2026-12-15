@@ -5,7 +5,7 @@ import dto.AuthDto;
 import handler.AuthFilter;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.bson.Document;
-import org.junit.Assert;
+import org.testng.Assert;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 import request.ParsedRequest;
