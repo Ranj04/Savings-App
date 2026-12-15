@@ -44,7 +44,8 @@ public class LoginHandler implements BaseHandler {
                     .setHeader("Content-Type", "application/json")
                     .setBody(body);
         }
-        userDto.userName = userDto.userName.trim();
+        // Don't trim: older signups stored names verbatim, so trimming here could
+        // lock those users out. (The rate limiter normalizes its own key.)
         if (!RateLimiter.allowLoginForUser(userDto.userName)) {
             return tooManyAttempts();
         }
