@@ -7,6 +7,7 @@ import dto.TransactionType;
 import org.bson.Document;
 import request.ParsedRequest;
 import response.HttpResponseBuilder;
+import response.RestApiAppResponse;
 
 public class RepayHandler implements BaseHandler{
 
@@ -25,8 +26,8 @@ public class RepayHandler implements BaseHandler{
         UserDao userDao = UserDao.getInstance();
         var userRes = userDao.query(new Document("userName", authResult.userName));
         if (userRes.isEmpty()) {
-            res.setStatus("User not found");
-            return res;
+            return res.setStatus(StatusCodes.NOT_FOUND)
+                    .setBody(new RestApiAppResponse<>(false, null, "User not found"));
         }
 
         transactionDto.setUserId(userRes.get(0).getUserName());
@@ -36,12 +37,12 @@ public class RepayHandler implements BaseHandler{
         }
 
         if(userRes.get(0).getBalance() < (userRes.get(0).getDebt() * userRes.get(0).getInterest())){
-            res.setStatus("Repayment denied, You don't have enough balance");
-            System.out.println(res.getStatus());
             transactionDto.setAmount(0.0);
             userDao.put(userRes.get(0));
             transactionDao.put(transactionDto);
-            return res;
+            return res.setStatus(StatusCodes.BAD_REQUEST)
+                    .setBody(new RestApiAppResponse<>(false, null,
+                            "Repayment denied, you don't have enough balance"));
         }
 
         transactionDto.setAmount(userRes.get(0).getDebt() * userRes.get(0).getInterest());
@@ -51,11 +52,9 @@ public class RepayHandler implements BaseHandler{
         userRes.get(0).setDebt(0.0);
         userRes.get(0).setInterest(1.1);
 
-        res.setStatus("Your Repayment is completed!");
-        System.out.println(res.getStatus());
-
         userDao.put(userRes.get(0));
         transactionDao.put(transactionDto);
-        return res;
+        return res.setStatus(StatusCodes.OK)
+                .setBody(new RestApiAppResponse<>(true, null, "Repayment completed"));
     }
 }

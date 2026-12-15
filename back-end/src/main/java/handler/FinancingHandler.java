@@ -7,8 +7,13 @@ import dto.TransactionType;
 import org.bson.Document;
 import request.ParsedRequest;
 import response.HttpResponseBuilder;
+import response.RestApiAppResponse;
 
 public class FinancingHandler implements BaseHandler{
+
+    private static class FinancingRequest {
+        Double amount;
+    }
 
     public HttpResponseBuilder handleRequest(ParsedRequest request) {
 
@@ -21,8 +26,21 @@ public class FinancingHandler implements BaseHandler{
             return new HttpResponseBuilder().setStatus(StatusCodes.UNAUTHORIZED);
         }
 
-        TransactionDto transactionDto = GsonTool.GSON.fromJson(request.getBody(),
-                TransactionDto.class);
+        FinancingRequest body;
+        try {
+            body = GsonTool.GSON.fromJson(request.getBody(), FinancingRequest.class);
+        } catch (RuntimeException e) {
+            body = null;
+        }
+        if (body == null || body.amount == null || !Double.isFinite(body.amount)
+                || body.amount <= 0 || body.amount > 1_000_000_000d) {
+            return new HttpResponseBuilder().setStatus(StatusCodes.BAD_REQUEST)
+                    .setBody(new RestApiAppResponse<>(false, null,
+                            "Amount must be between 0 and 1,000,000,000"));
+        }
+
+        TransactionDto transactionDto = new TransactionDto();
+        transactionDto.setAmount(body.amount);
         transactionDto.setTransactionType(TransactionType.Financing);
         TransactionDao transactionDao = TransactionDao.getInstance();
         HttpResponseBuilder res = new HttpResponseBuilder();
@@ -30,36 +48,30 @@ public class FinancingHandler implements BaseHandler{
         UserDao userDao = UserDao.getInstance();
         var userRes = userDao.query(new Document("userName", authResult.userName));
         if (userRes.isEmpty()) {
-            res.setStatus("User not found");
-            return res;
+            return res.setStatus(StatusCodes.NOT_FOUND)
+                    .setBody(new RestApiAppResponse<>(false, null, "User not found"));
         }
 
         transactionDto.setUserId(userRes.get(0).getUserName());
 
         if(userRes.get(0).getBalance() * 2 < transactionDto.getAmount()){
-            res.setStatus(userRes.get(0).getUserName() + ", Financing denied, Not enough balance");
-            System.out.println(res.getStatus());
-            userDao.put(userRes.get(0));
-            transactionDao.put(transactionDto);
-            return res;
+            return res.setStatus(StatusCodes.BAD_REQUEST)
+                    .setBody(new RestApiAppResponse<>(false, null,
+                            "Financing denied, not enough balance"));
         }
 
         if(userRes.get(0).getDebt() > 0.0){
-            res.setStatus(userRes.get(0).getUserName() + ", Financing denied, You already have debt");
-            System.out.println(res.getStatus());
-            userDao.put(userRes.get(0));
-            transactionDao.put(transactionDto);
-            return res;
+            return res.setStatus(StatusCodes.BAD_REQUEST)
+                    .setBody(new RestApiAppResponse<>(false, null,
+                            "Financing denied, you already have debt"));
         }
 
         userRes.get(0).setBalance(userRes.get(0).getBalance() + transactionDto.getAmount());
         userRes.get(0).setDebt(transactionDto.getAmount());
 
-        res.setStatus(userRes.get(0).getUserName() + ", you got financing!");
-        System.out.println(res.getStatus());
-
         userDao.put(userRes.get(0));
         transactionDao.put(transactionDto);
-        return res;
+        return res.setStatus(StatusCodes.OK)
+                .setBody(new RestApiAppResponse<>(true, null, "Financing approved"));
     }
 }

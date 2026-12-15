@@ -2,6 +2,7 @@ package applogic;
 
 import dto.UserDto;
 import handler.RepayHandler;
+import handler.StatusCodes;
 import org.bson.Document;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
@@ -19,14 +20,14 @@ public class RepayHandlerTest {
     @DataProvider(name = "repayCases")
     public Object[][] repayCases() {
         return new Object[][]{
-                // startingBalance, startingDebt, expectedMessage, expectedTxnAmount, expectedBalance, expectedDebt, expectedInterest
-                {1200.0, 1000.0, "Your Repayment is completed!",                       1200.0,    0.0,    0.0, 1.1},
-                {1000.0, 1000.0, "Repayment denied, You don't have enough balance",       0.0, 1000.0, 1000.0, 1.2},
+                // startingBalance, startingDebt, status, message, expectedTxnAmount, expectedBalance, expectedDebt, expectedInterest
+                {1200.0, 1000.0, StatusCodes.OK, "Repayment completed", 1200.0, 0.0, 0.0, 1.1},
+                {1000.0, 1000.0, StatusCodes.BAD_REQUEST, "Repayment denied", 0.0, 1000.0, 1000.0, 1.2},
         };
     }
 
     @Test(singleThreaded = true, dataProvider = "repayCases")
-    public void RepayTest(double startingBalance, double startingDebt, String expectedMessage,
+    public void RepayTest(double startingBalance, double startingDebt, String expectedStatus, String expectedMessage,
                           double expectedTxnAmount, double expectedBalance, double expectedDebt, double expectedInterest) {
 
         var tools = new CollectionTestTools();
@@ -47,7 +48,9 @@ public class RepayHandlerTest {
 
         var builder = handler.handleRequest(parsedRequest);
         var res = builder.build();
-        Assert.assertEquals(res.status, expectedMessage);
+        Assert.assertEquals(res.status, expectedStatus);
+        Assert.assertTrue(res.body.contains(expectedMessage));
+        Assert.assertFalse(res.status.contains(userDto.getUserName()));
 
         ArgumentCaptor<Document> transactionCaptor = ArgumentCaptor.forClass(Document.class);
 
